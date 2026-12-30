@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from litellm.litellm_core_utils.safe_json_dumps import safe_dumps
 from litellm.models.object_permission import LiteLLM_ObjectPermissionTable
 from litellm.proxy.management_helpers.access_group_key_sync import attach_new_key_to_groups, missing_access_groups
+from litellm.proxy.management_helpers.holder_permissions import refuse_narrowing_row
 from litellm.proxy.management_helpers.object_permission_utils import (
     ObjectPermissionUpsert,
     prepare_object_permission_upsert,
@@ -84,8 +85,8 @@ async def granted_key_writer(
 
     if client is None:
         raise HTTPException(status_code=503, detail="MCP grants require a database.")
-    if data.object_permission is None or not grants.keys() <= set(data.object_permission.mcp_servers or ()):
-        raise HTTPException(status_code=400, detail="List each MCP grant's server ID in mcp_servers.")
+    if fields.get("mcp_servers") is None:
+        await refuse_narrowing_row(client, data.team_id, data.user_id)
     permission: Final = await prepare_object_permission_upsert(fields, None, client)
     pending: Final = UserAPIKeyAuth(
         user_role=effective_user_role(owner_role),
