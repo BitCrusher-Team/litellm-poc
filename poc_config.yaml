@@ -1,0 +1,36 @@
+# Configurazione di LiteLLM per il PoC di Bit Crusher (OP#116).
+#
+# Avvio, dalla cartella poc/:
+#   1. copiare .env.example in .env e compilare LITELLM_MASTER_KEY, LITELLM_SALT_KEY,
+#      AWS_BEARER_TOKEN_BEDROCK e AWS_REGION_NAME (.env non va mai nel repository);
+#   2. docker compose pull litellm db
+#   3. docker compose up -d --no-build litellm
+#
+# LiteLLM risponde su http://localhost:4000 (interfaccia web in /ui).
+# Dopo una modifica a questo file:   docker compose restart litellm
+# Dopo una modifica a .env:          docker compose up -d --no-build litellm
+
+# base_model fissa la voce di prezzo usata nel registro delle spese: senza, Haiku era
+# registrato al prezzo non europeo, circa il 10% in meno.
+model_list:
+  - model_name: claude-haiku-4-5
+    litellm_params:
+      # Il suffisso «:0» fa parte dell'identificativo di Bedrock.
+      model: bedrock/eu.anthropic.claude-haiku-4-5-20251001-v1:0
+      aws_region_name: os.environ/AWS_REGION_NAME
+    model_info:
+      base_model: eu.anthropic.claude-haiku-4-5-20251001-v1:0
+
+  - model_name: claude-sonnet-4-6
+    litellm_params:
+      model: bedrock/eu.anthropic.claude-sonnet-4-6
+      aws_region_name: os.environ/AWS_REGION_NAME
+    model_info:
+      base_model: eu.anthropic.claude-sonnet-4-6
+
+# La chiave API di Bedrock non compare qui: LiteLLM la legge da AWS_BEARER_TOKEN_BEDROCK.
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  # Senza sessione il campo resta vuoto nel registro delle spese, invece di ricevere un ID casuale.
+  missing_session_id: omit
