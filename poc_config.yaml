@@ -1,0 +1,18 @@
+model_list:
+  - model_name: claude-haiku-4-5
+    litellm_params:
+      model: bedrock/eu.anthropic.claude-haiku-4-5-20251001-v1:0
+      aws_region_name: os.environ/AWS_REGION_NAME
+    model_info:
+      base_model: eu.anthropic.claude-haiku-4-5-20251001-v1:0
+
+  - model_name: claude-sonnet-4-6
+    litellm_params:
+      model: bedrock/eu.anthropic.claude-sonnet-4-6
+      aws_region_name: os.environ/AWS_REGION_NAME
+    model_info:
+      base_model: eu.anthropic.claude-sonnet-4-6
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  missing_session_id: omit
